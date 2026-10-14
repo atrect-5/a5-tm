@@ -174,7 +174,8 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
               <div class="relative min-w-[240px] md:w-72">
                 <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[20px]">search</span>
                 <input
-                  [formControl]="searchControl"
+                  [value]="searchText()"
+                  (input)="onSearchInput($event)"
                   class="w-full h-10 pl-10 pr-space-md bg-surface-container-low rounded-lg text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all"
                   placeholder="Filtrar por texto o categoría..."
                   type="search" />
@@ -280,18 +281,30 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
             </button>
 
             @for (cat of store.categories(); track cat) {
-              <button
-                (click)="filterByCategory(cat)"
-                type="button"
-                class="px-space-sm py-1 rounded-full text-label-sm font-label-sm transition-all cursor-pointer shrink-0 flex items-center gap-1"
-                [class.bg-primary]="activeCategory() === cat"
-                [class.text-on-primary]="activeCategory() === cat"
-                [class.font-semibold]="activeCategory() === cat"
-                [class.bg-surface-container-low]="activeCategory() !== cat"
-                [class.text-on-surface-variant]="activeCategory() !== cat">
-                <span class="material-symbols-outlined text-[14px]">{{ getCategoryIcon(cat) }}</span>
-                <span>{{ cat }}</span>
-              </button>
+              <div class="group/catbtn relative flex items-center shrink-0">
+                <button
+                  (click)="filterByCategory(cat)"
+                  type="button"
+                  class="px-space-sm py-1 rounded-full text-label-sm font-label-sm transition-all cursor-pointer flex items-center gap-1"
+                  [class.bg-primary]="activeCategory() === cat"
+                  [class.text-on-primary]="activeCategory() === cat"
+                  [class.font-semibold]="activeCategory() === cat"
+                  [class.bg-surface-container-low]="activeCategory() !== cat"
+                  [class.text-on-surface-variant]="activeCategory() !== cat">
+                  <span class="material-symbols-outlined text-[14px]">{{ getCategoryIcon(cat) }}</span>
+                  <span>{{ cat }}</span>
+                </button>
+                @if (!isCategoryUsed(cat)) {
+                  <button
+                    type="button"
+                    (click)="deleteCategory(cat)"
+                    title="Eliminar categoría (sin usar)"
+                    class="opacity-0 group-hover/catbtn:opacity-100 transition-opacity absolute -right-1.5 -top-1.5 w-4 h-4 rounded-full bg-error text-on-error flex items-center justify-center cursor-pointer hover:scale-110 shadow-sm"
+                    aria-label="Eliminar categoría">
+                    <span class="material-symbols-outlined text-[10px]">close</span>
+                  </button>
+                }
+              </div>
             }
 
             @if (isAddingCategory()) {
@@ -600,7 +613,7 @@ export class TaskList {
   readonly priorityFilter = signal<string>('all');
   readonly sortBy = signal<string>('due_date');
 
-  readonly searchControl = new FormControl('');
+  readonly searchText = signal<string>('');
 
   readonly quickForm = new FormGroup({
     title: new FormControl('')
@@ -627,7 +640,7 @@ export class TaskList {
     const status = this.statusFilter();
     const category = this.activeCategory();
     const priority = this.priorityFilter();
-    const search = (this.searchControl.value || '').toLowerCase().trim();
+    const search = this.searchText().toLowerCase().trim();
 
     list = list.filter(task => {
       if (status === 'pending' && task.completed) return false;
@@ -726,6 +739,11 @@ export class TaskList {
       this.showToast('Nombre de usuario actualizado', 'person');
     }
     this.closeEditUserModal();
+  }
+
+  onSearchInput(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.searchText.set(target.value);
   }
 
   onPriorityFilterChange(event: Event) {
@@ -855,5 +873,19 @@ export class TaskList {
       Salud: 'fitness_center'
     };
     return map[cat] || 'folder';
+  }
+
+  isCategoryUsed(cat: string): boolean {
+    return this.store.tasks().some(t => t.category === cat);
+  }
+
+  deleteCategory(cat: string) {
+    const deleted = this.store.deleteCategory(cat);
+    if (deleted) {
+      if (this.activeCategory() === cat) {
+        this.activeCategory.set('all');
+      }
+      this.showToast(`Categoría "${cat}" eliminada`, 'folder_delete');
+    }
   }
 }

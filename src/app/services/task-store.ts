@@ -168,6 +168,23 @@ export class TaskStore {
     return true;
   }
 
+  /** Deletes a category only if no task is currently using it. Returns true if deleted. */
+  deleteCategory(category: string): boolean {
+    const isUsed = this.tasks().some(t => t.category === category);
+    if (isUsed) return false;
+
+    const updated = this.categories().filter(c => c !== category);
+    this.categories.set(updated);
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(updated));
+      } catch (e) {
+        console.warn('Error saving categories', e);
+      }
+    }
+    return true;
+  }
+
   // --- Tasks CRUD & persistence ---
 
   private persist(tasks: TaskItem[]) {
