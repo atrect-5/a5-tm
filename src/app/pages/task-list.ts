@@ -221,32 +221,34 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
             <!-- Priority Filter & Sorter Controls + Detailed Add Task Button -->
             <div class="flex flex-wrap items-center gap-space-sm">
               <!-- Priority Select Filter -->
-              <div class="flex items-center gap-1.5 bg-surface-container-low px-space-sm py-1 rounded-lg">
-                <span class="material-symbols-outlined text-outline text-[18px]">flag</span>
+              <div class="app-select-wrapper">
+                <span class="material-symbols-outlined select-icon">flag</span>
                 <select
                   [value]="priorityFilter()"
                   (change)="onPriorityFilterChange($event)"
-                  class="bg-transparent text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer py-1">
+                  class="app-select">
                   <option value="all">Todas las Prioridades</option>
-                  <option value="Urgente">Urgente</option>
-                  <option value="Alta">Alta</option>
-                  <option value="Media">Media</option>
-                  <option value="Baja">Baja</option>
+                  <option value="Urgente">🚨 Urgente</option>
+                  <option value="Alta">🔴 Alta</option>
+                  <option value="Media">🟡 Media</option>
+                  <option value="Baja">🔵 Baja</option>
                 </select>
+                <span class="material-symbols-outlined select-arrow">expand_more</span>
               </div>
 
               <!-- Sort Control -->
-              <div class="flex items-center gap-1.5 bg-surface-container-low px-space-sm py-1 rounded-lg">
-                <span class="material-symbols-outlined text-outline text-[18px]">sort</span>
+              <div class="app-select-wrapper">
+                <span class="material-symbols-outlined select-icon">sort</span>
                 <select
                   [value]="sortBy()"
                   (change)="onSortChange($event)"
-                  class="bg-transparent text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer py-1">
+                  class="app-select">
                   <option value="due_date">Vence más pronto</option>
                   <option value="created_desc">Creadas recientemente</option>
                   <option value="priority_desc">Mayor prioridad</option>
                   <option value="title_asc">Alfabético (A-Z)</option>
                 </select>
+                <span class="material-symbols-outlined select-arrow">expand_more</span>
               </div>
 
               <!-- Button to Unified Form: #openCreateModalBtn -->
@@ -254,7 +256,7 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
                 id="openCreateModalBtn"
                 (click)="openCreateScreen()"
                 type="button"
-                class="h-10 px-space-md bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-semibold flex items-center gap-space-xs shadow-sm active:scale-95 transition-all cursor-pointer">
+                class="h-10 px-5 bg-primary hover:bg-primary-container text-white rounded-xl font-label-md text-label-md font-bold flex items-center gap-space-xs shadow-md shadow-primary/25 active:scale-95 transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-[18px]">add_task</span>
                 <span>Nueva Tarea</span>
               </button>

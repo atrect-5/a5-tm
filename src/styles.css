@@ -112,38 +112,121 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* Dark Theme Overrides */
+/* Dark Theme Overrides matching design screenshots */
 html.dark {
-  --color-surface: #0f172a;
-  --color-surface-dim: #020617;
-  --color-surface-bright: #1e293b;
-  --color-surface-container-lowest: #090e1a;
-  --color-surface-container-low: #141e33;
-  --color-surface-container: #1e293b;
-  --color-surface-container-high: #27354f;
-  --color-surface-container-highest: #334155;
-  --color-surface-variant: #1e293b;
-  --color-on-surface: #f1f5f9;
+  --color-background: #080d1a;
+  --color-on-background: #f8fafc;
+  --color-surface: #0b1120;
+  --color-surface-dim: #04070f;
+  --color-surface-bright: #162038;
+  --color-surface-container-lowest: #0f172a;
+  --color-surface-container-low: #0b1222;
+  --color-surface-container: #141e34;
+  --color-surface-container-high: #1c2b4a;
+  --color-surface-container-highest: #263860;
+  --color-surface-variant: #1a2744;
+  --color-on-surface: #f8fafc;
   --color-on-surface-variant: #94a3b8;
   --color-inverse-surface: #f8fafc;
-  --color-inverse-on-surface: #0f172a;
-  --color-outline: #64748b;
-  --color-outline-variant: #334155;
+  --color-inverse-on-surface: #080d1a;
+  --color-outline: #546585;
+  --color-outline-variant: #1e293b;
   --color-surface-tint: #3b82f6;
   --color-primary: #3b82f6;
   --color-on-primary: #ffffff;
-  --color-primary-container: #1d4ed8;
-  --color-on-primary-container: #dbeafe;
-  --color-secondary-container: #1e293b;
+  --color-primary-container: #2563eb;
+  --color-on-primary-container: #eff6ff;
+  --color-secondary-container: #17233d;
   --color-on-secondary-fixed-variant: #93c5fd;
-  --color-tertiary-container: #0284c7;
+  --color-tertiary-container: #0369a1;
   --color-on-tertiary-container: #e0f2fe;
-  --color-background: #090e1a;
-  --color-on-background: #f1f5f9;
   color-scheme: dark;
 }
 
 html.dark body {
   background-color: var(--color-background);
   color: var(--color-on-surface);
+}
+
+/* Custom Stylish Dropdowns (Both Light & Dark) */
+.app-select-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.75rem;
+  padding: 0 0.75rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.app-select-wrapper:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-container);
+}
+
+.app-select-wrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  background-color: var(--color-surface-container-lowest);
+}
+
+.app-select-wrapper .select-icon {
+  font-size: 18px;
+  color: var(--color-primary);
+  margin-right: 0.5rem;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.app-select-wrapper .app-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  padding: 0.55rem 1.75rem 0.55rem 0;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.app-select-wrapper .select-arrow {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--color-outline);
+  pointer-events: none;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.app-select-wrapper:hover .select-arrow {
+  color: var(--color-primary);
+}
+
+/* Beautiful Options styling for native select dropdowns */
+select option {
+  background-color: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font-size: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  font-family: inherit;
+}
+
+html.dark select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+html:not(.dark) select option {
+  background-color: #ffffff;
+  color: #0f172a;
 }

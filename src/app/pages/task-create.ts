@@ -330,17 +330,17 @@ import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
                   </div>
                 }
 
-                <div class="relative">
-                  <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary text-[20px] pointer-events-none">folder</span>
+                <div class="app-select-wrapper w-full">
+                  <span class="material-symbols-outlined select-icon">folder</span>
                   <select
                     id="category-select"
                     formControlName="category"
-                    class="w-full pl-10 pr-10 py-3 bg-surface-container-low rounded-xl text-on-surface font-body-md text-body-md appearance-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(37,99,235,0.18)] outline-none transition-all cursor-pointer">
+                    class="app-select py-3 text-sm">
                     @for (cat of store.categories(); track cat) {
                       <option [value]="cat">{{ cat }}</option>
                     }
                   </select>
-                  <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                  <span class="material-symbols-outlined select-arrow">expand_more</span>
                 </div>
               </div>
             </section>
@@ -356,7 +356,7 @@ import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
                 <!-- Creation Date -->
                 <div class="flex flex-col gap-2">
                   <span class="font-label-md text-label-md text-on-surface-variant font-medium">Fecha de Creación</span>
-                  <div class="flex items-center gap-2.5 px-3.5 py-2.5 bg-surface-container-low/70 rounded-xl text-on-surface font-mono-data text-mono-data">
+                  <div class="flex items-center gap-2.5 px-3.5 py-2.5 bg-surface-container-low/70 rounded-xl text-on-surface font-mono-data text-mono-data border border-outline-variant/60">
                     <span class="material-symbols-outlined text-primary text-[20px]">calendar_today</span>
                     <span>{{ systemOpenDateFormatted }}</span>
                     <span class="ml-auto font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">Sistema</span>
@@ -377,22 +377,22 @@ import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
                     <input
                       id="due-date-input"
                       formControlName="dueDate"
-                      class="w-full pl-10 pr-3 py-2.5 bg-surface-container-low rounded-xl text-on-surface font-body-md text-body-md outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(37,99,235,0.18)] transition-all cursor-pointer"
+                      class="w-full pl-10 pr-3 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-on-surface font-body-md text-body-md outline-none focus:bg-surface-container-lowest focus:border-primary focus:shadow-[0_0_0_3px_rgba(59,130,246,0.2)] transition-all cursor-pointer"
                       type="date" />
                   </div>
 
                   <!-- Quick Chips for fast date picking -->
                   <div class="flex items-center flex-wrap gap-1.5 mt-1">
-                    <button type="button" (click)="setDueDateOffset(0)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
+                    <button type="button" (click)="setDueDateOffset(0)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
                       Hoy
                     </button>
-                    <button type="button" (click)="setDueDateOffset(1)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
+                    <button type="button" (click)="setDueDateOffset(1)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
                       Mañana
                     </button>
-                    <button type="button" (click)="setDueDateOffset(3)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
+                    <button type="button" (click)="setDueDateOffset(3)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
                       Fin de semana
                     </button>
-                    <button type="button" (click)="setDueDateOffset(7)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
+                    <button type="button" (click)="setDueDateOffset(7)" class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface rounded-lg font-label-sm text-label-sm transition-colors cursor-pointer">
                       En 1 semana
                     </button>
                   </div>
@@ -400,7 +400,7 @@ import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
               </div>
 
               <!-- Notification Toggle & Select -->
-              <div class="p-4 bg-surface-container-low rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="p-4 bg-surface-container-low border border-outline-variant/70 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                   <label class="relative inline-flex items-center cursor-pointer">
                     <input id="notification-toggle" formControlName="notify" class="sr-only peer" type="checkbox" />
@@ -412,14 +412,15 @@ import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
                   </div>
                 </div>
 
-                <div class="flex items-center gap-2 w-full sm:w-auto" id="reminder-options">
-                  <span class="material-symbols-outlined text-outline text-[18px]">alarm</span>
-                  <select formControlName="reminder" class="px-3 py-1.5 bg-surface-container-lowest text-on-surface rounded-lg font-label-md text-label-md outline-none focus:ring-2 focus:ring-primary shadow-sm cursor-pointer w-full sm:w-auto">
+                <div class="app-select-wrapper w-full sm:w-auto" id="reminder-options">
+                  <span class="material-symbols-outlined select-icon">alarm</span>
+                  <select formControlName="reminder" class="app-select">
                     <option value="15 minutos antes">15 minutos antes</option>
                     <option value="1 hora antes">1 hora antes</option>
                     <option value="1 día antes">1 día antes</option>
                     <option value="El mismo día a las 09:00 AM">El mismo día a las 09:00 AM</option>
                   </select>
+                  <span class="material-symbols-outlined select-arrow">expand_more</span>
                 </div>
               </div>
             </section>
