@@ -1,0 +1,6 @@
+{
+  "name": "TaskFlow - Gestor de Tareas Personales",
+  "description": "Gestor personal de alto rendimiento para organizar, priorizar y despachar objetivos diarios con flujos ágiles y vista previa dinámica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
