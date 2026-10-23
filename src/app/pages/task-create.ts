@@ -1,9 +1,9 @@
-import {ChangeDetectionStrategy, Component, computed, inject, signal, OnInit} from '@angular/core';
-import {Router, RouterLink, ActivatedRoute} from '@angular/router';
-import {ReactiveFormsModule, FormControl, FormGroup, Validators} from '@angular/forms';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {TaskStore} from '../services/task-store';
-import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TaskStore } from '../services/task-store';
+import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -362,7 +362,7 @@ import {PriorityLevel, Subtask, TaskItem} from '../models/task.model';
                     <span class="ml-auto font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">Sistema</span>
                   </div>
                 </div>
-
+                
                 <!-- Due Date & Time Picker -->
                 <div class="flex flex-col gap-2">
                   <div class="flex items-center justify-between">
@@ -954,7 +954,7 @@ export class TaskCreate implements OnInit {
     const currentVal = textarea.value;
     const selected = currentVal.substring(start, end);
     const replacement = prefix + (selected || 'texto') + suffix;
-    
+
     const newVal = currentVal.substring(0, start) + replacement + currentVal.substring(end);
     this.taskForm.patchValue({ description: newVal });
   }

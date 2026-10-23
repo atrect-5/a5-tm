@@ -257,6 +257,27 @@ html.dark body {
   color: var(--color-on-surface);
 }
 
+/* Native form controls theme adaptation (date picker, inputs, selects) */
+html.dark input[type="date"],
+html.dark input[type="datetime-local"],
+html.dark input[type="time"],
+html.dark input[type="month"],
+html.dark input[type="week"],
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+html:not(.dark) input[type="date"],
+html:not(.dark) input[type="datetime-local"],
+html:not(.dark) input[type="time"],
+html:not(.dark) input[type="month"],
+html:not(.dark) input[type="week"] {
+  color-scheme: light;
+}
+
+
 /* Custom Stylish Dropdowns (Both Light & Dark) */
 .app-select-wrapper {
   position: relative;

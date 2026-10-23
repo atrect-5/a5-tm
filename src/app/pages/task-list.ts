@@ -299,9 +299,12 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
                     type="button"
                     (click)="deleteCategory(cat)"
                     title="Eliminar categoría (sin usar)"
-                    class="opacity-0 group-hover/catbtn:opacity-100 transition-opacity absolute -right-1.5 -top-1.5 w-4 h-4 rounded-full bg-error text-on-error flex items-center justify-center cursor-pointer hover:scale-110 shadow-sm"
+                    class="opacity-0 group-hover/catbtn:opacity-100 transition-all duration-150 absolute -top-1 -right-1 w-4 h-4 rounded-full bg-surface-container-highest text-on-surface-variant hover:bg-error hover:text-white border border-outline-variant/70 hover:border-transparent flex items-center justify-center cursor-pointer hover:scale-110 active:scale-90 shadow-sm"
                     aria-label="Eliminar categoría">
-                    <span class="material-symbols-outlined text-[10px]">close</span>
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
                   </button>
                 }
               </div>

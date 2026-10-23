@@ -1,5 +1,5 @@
-import {Injectable, computed, signal} from '@angular/core';
-import {TaskItem} from '../models/task.model';
+import { Injectable, computed, signal } from '@angular/core';
+import { TaskItem } from '../models/task.model';
 
 const STORAGE_KEY = 'taskflow_tasks_v2';
 const CATEGORIES_KEY = 'taskflow_categories_v2';
@@ -103,7 +103,7 @@ export class TaskStore {
         console.warn('Error reading theme from localStorage', e);
       }
     }
-    return 'light';
+    return 'dark';
   }
 
   // --- Theme toggling & persistence ---
