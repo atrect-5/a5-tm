@@ -66,8 +66,8 @@ Los datos se guardan en el navegador y perfil donde se utiliza la aplicación; n
 
 ## Estructura del proyecto
 
+- `src/components/`: componentes reutilizables.
+- `src/app/models/`: tipos de tareas y subtareas.
 - `src/app/pages/`: tablero y formulario compartido para crear o editar tareas.
 - `src/app/services/`: estado de la aplicación y persistencia local.
-- `src/app/models/`: tipos de tareas y subtareas.
-- `src/styles.css`: estilos globales.
-
+- `src/app/utils/`: funciones de utilidad, como el formato de fechas o el cálculo del progreso.
