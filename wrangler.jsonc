@@ -1,8 +1,0 @@
-{
-    "name": "a5-tm",
-    "compatibility_date": "2026-11-30",
-    "assets": {
-        "directory": "./dist/app/browser",
-        "not_found_handling": "single-page-application"
-    }
-}
