@@ -1,8 +1,8 @@
-import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
-import {Router, RouterLink} from '@angular/router';
-import {ReactiveFormsModule, FormControl, FormGroup} from '@angular/forms';
-import {TaskStore} from '../services/task-store';
-import {PriorityLevel, TaskItem} from '../models/task.model';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
+import { TaskStore } from '../services/task-store';
+import { PriorityLevel, TaskItem } from '../models/task.model';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +19,7 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
             <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold shadow-sm">
               <span class="material-symbols-outlined text-[20px]">task_alt</span>
             </div>
-            <span class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">TaskFlow</span>
+            <span class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">a5-tm</span>
           </div>
         </div>
 
@@ -598,7 +598,7 @@ import {PriorityLevel, TaskItem} from '../models/task.model';
     <!-- Footer -->
     <footer class="w-full bg-surface-container-low mt-space-xl py-space-lg">
       <div class="max-w-7xl mx-auto px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
-        <span>© 2025 TaskFlow. Gestor personal de alto rendimiento.</span>
+        <span>© 2025 a5-tm. Gestor personal de alto rendimiento.</span>
         <div class="flex items-center gap-space-lg">
           <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Privacidad</a>
           <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Términos</a>

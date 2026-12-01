@@ -19,7 +19,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
           <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold shadow-sm">
             <span class="material-symbols-outlined text-[20px]">task_alt</span>
           </div>
-          <span class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">TaskFlow</span>
+          <span class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">a5-tm</span>
         </div>
 
         <!-- Header Right Stats & Controls -->
@@ -78,7 +78,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
             <nav class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm tracking-wide">
               <a routerLink="/" class="hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
                 <span class="material-symbols-outlined text-[16px]">home</span>
-                TaskFlow
+                a5-tm
               </a>
               <span class="text-outline-variant">/</span>
               <a routerLink="/" class="hover:text-primary transition-colors cursor-pointer">Todas las tareas</a>
@@ -638,7 +638,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
             <div class="bg-surface-container-low rounded-xl p-5 flex flex-col gap-3">
               <div class="flex items-center gap-2 text-primary">
                 <span class="material-symbols-outlined text-[20px]">lightbulb</span>
-                <span class="font-label-md text-label-md font-semibold">Consejos TaskFlow</span>
+                <span class="font-label-md text-label-md font-semibold">Consejos a5-tm</span>
               </div>
               <ul class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface-variant">
                 <li class="flex items-start gap-2">
@@ -708,7 +708,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
     <!-- Footer -->
     <footer class="w-full bg-surface-container-low mt-space-xl py-space-lg">
       <div class="max-w-7xl mx-auto px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
-        <span>© 2025 TaskFlow. Gestor personal de alto rendimiento.</span>
+        <span>© 2025 a5-tm. Gestor personal de alto rendimiento.</span>
         <div class="flex items-center gap-space-lg">
           <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Privacidad</a>
           <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Términos</a>

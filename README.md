@@ -1,6 +1,6 @@
-# TaskFlow — Gestor de tareas
+# a5-tm — Gestor de tareas
 
-TaskFlow es una aplicación web de gestión personal de tareas desarrollada con Angular y TypeScript. Permite organizar pendientes en un tablero, dar seguimiento a su prioridad y fecha de vencimiento, y conservar la información en el almacenamiento local del navegador.
+a5-tm es una aplicación web de gestión personal de tareas desarrollada con Angular y TypeScript. Permite organizar pendientes en un tablero, dar seguimiento a su prioridad y fecha de vencimiento, y conservar la información en el almacenamiento local del navegador.
 
 La interfaz está en español y ofrece temas claro y oscuro.
 

@@ -2,6 +2,8 @@
 
 Proyecto: Gestor de tareas 
 
+Nombre: a5-tm
+
 Tecnologias: 
 Angular 21
 Tailwind CSS
