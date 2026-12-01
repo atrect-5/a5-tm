@@ -1,73 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { TaskStore } from '../services/task-store';
-import { PriorityLevel, TaskItem } from '../models/task.model';
+import { TaskItem } from '../models/task.model';
+import { AppHeader } from '../components/app-header';
+import { AppFooter } from '../components/app-footer';
+import { TaskCard } from '../components/task-card';
+import { CategoryCreator } from '../components/category-creator';
+import { getCategoryIcon } from '../utils/task-formatters';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-task-list',
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AppHeader, AppFooter, TaskCard, CategoryCreator],
   template: `
-    <!-- App Navigation Header (Without Todas, Hoy, Proyectos, Métricas, nor header search input) -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-surface-container-high/40">
-      <div class="h-20 max-w-7xl mx-auto px-margin-desktop flex items-center justify-between gap-space-lg">
-        
-        <!-- Logo -->
-        <div class="flex items-center gap-space-lg">
-          <div class="flex items-center gap-space-sm cursor-pointer" routerLink="/">
-            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold shadow-sm">
-              <span class="material-symbols-outlined text-[20px]">task_alt</span>
-            </div>
-            <span class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">a5-tm</span>
-          </div>
-        </div>
-
-        <!-- Header Right Stats & Controls -->
-        <div class="flex items-center gap-space-md">
-          <div class="hidden xl:flex items-center gap-space-xs px-space-sm py-space-xs bg-surface-container-low rounded-xl">
-            <div class="flex items-center gap-space-xs px-space-xs">
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Total</span>
-              <span class="font-mono-data text-mono-data px-space-xs bg-surface-container-highest rounded text-on-surface font-semibold">{{ store.totalCount() }}</span>
-            </div>
-            <span class="w-px h-4 bg-outline-variant"></span>
-            <div class="flex items-center gap-space-xs px-space-xs">
-              <span class="w-2 h-2 rounded-full bg-primary"></span>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Pendientes</span>
-              <span class="font-mono-data text-mono-data px-space-xs bg-secondary-container text-on-secondary-fixed-variant rounded font-semibold">{{ store.pendingCount() }}</span>
-            </div>
-            <span class="w-px h-4 bg-outline-variant"></span>
-            <div class="flex items-center gap-space-xs px-space-xs">
-              <span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Completadas</span>
-              <span class="font-mono-data text-mono-data px-space-xs bg-surface-variant text-primary font-semibold rounded">{{ store.completedCount() }}</span>
-            </div>
-          </div>
-
-          <!-- Theme Toggle -->
-          <button
-            (click)="store.toggleTheme()"
-            aria-label="Cambiar tema"
-            class="w-9 h-9 rounded-xl flex items-center justify-center bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            type="button">
-            <span class="material-symbols-outlined text-[20px]">{{ store.isDarkMode() ? 'dark_mode' : 'light_mode' }}</span>
-          </button>
-
-          <!-- User Profile & Edit Name Trigger -->
-          <button
-            type="button"
-            (click)="openEditUserModal()"
-            class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer"
-            title="Editar nombre de usuario">
-            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-semibold text-xs shadow-xs">
-              <span>{{ store.userInitials() }}</span>
-            </div>
-            <span class="hidden sm:inline text-xs font-semibold text-on-surface max-w-[120px] truncate">{{ store.userName() }}</span>
-            <span class="material-symbols-outlined text-[16px] text-outline">edit</span>
-          </button>
-        </div>
-      </div>
-    </header>
+    <app-header (userNameUpdated)="onUserNameUpdated()" />
 
     <!-- Main Workspace Container -->
     <main class="w-full pt-20 bg-background max-w-7xl mx-auto px-margin-desktop min-h-screen">
@@ -227,6 +174,7 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
                 <select
                   [value]="priorityFilter()"
                   (change)="onPriorityFilterChange($event)"
+                  aria-label="Filtrar por prioridad"
                   class="app-select">
                   <option value="all">Todas las Prioridades</option>
                   <option value="Urgente">🚨 Urgente</option>
@@ -243,6 +191,7 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
                 <select
                   [value]="sortBy()"
                   (change)="onSortChange($event)"
+                  aria-label="Ordenar tareas"
                   class="app-select">
                   <option value="due_date">Vence más pronto</option>
                   <option value="created_desc">Creadas recientemente</option>
@@ -291,7 +240,7 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
                   [class.font-semibold]="activeCategory() === cat"
                   [class.bg-surface-container-low]="activeCategory() !== cat"
                   [class.text-on-surface-variant]="activeCategory() !== cat">
-                  <span class="material-symbols-outlined text-[14px]">{{ getCategoryIcon(cat) }}</span>
+                  <span class="material-symbols-outlined text-[14px]">{{ categoryIcon(cat) }}</span>
                   <span>{{ cat }}</span>
                 </button>
                 @if (!isCategoryUsed(cat)) {
@@ -311,25 +260,10 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
             }
 
             @if (isAddingCategory()) {
-              <div class="inline-flex items-center gap-1 bg-surface-container-low p-1 rounded-lg shrink-0">
-                <input
-                  [formControl]="newCategoryControl"
-                  (keydown.enter)="confirmAddCategory($event)"
-                  placeholder="Nueva categoría..."
-                  class="px-2 py-0.5 text-xs bg-surface-container-lowest rounded text-on-surface outline-none focus:ring-1 focus:ring-primary w-28" />
-                <button
-                  type="button"
-                  (click)="confirmAddCategory()"
-                  class="px-2 py-0.5 bg-primary text-on-primary text-xs font-semibold rounded hover:bg-primary-container cursor-pointer">
-                  OK
-                </button>
-                <button
-                  type="button"
-                  (click)="isAddingCategory.set(false)"
-                  class="p-0.5 text-outline hover:text-error cursor-pointer">
-                  <span class="material-symbols-outlined text-[14px]">close</span>
-                </button>
-              </div>
+              <app-category-creator
+                [compact]="true"
+                (categoryAdded)="onCategoryAdded($event)"
+                (cancelled)="isAddingCategory.set(false)" />
             } @else {
               <button
                 type="button"
@@ -346,171 +280,12 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
         @if (filteredTasks().length > 0) {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md items-start">
             @for (task of filteredTasks(); track task.id) {
-              <div
-                class="group relative bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden border border-surface-container-high/40"
-                [class.opacity-75]="task.completed"
-                [class.bg-surface-container-low/40]="task.completed">
-                
-                <!-- Urgency Color Stripe -->
-                <div
-                  class="absolute left-0 top-0 bottom-0 w-1.5"
-                  [class.bg-error]="task.priority === 'Urgente'"
-                  [class.bg-tertiary-container]="task.priority === 'Alta'"
-                  [class.bg-primary]="task.priority === 'Media'"
-                  [class.bg-secondary]="task.priority === 'Baja'"></div>
-
-                <div class="pl-2">
-                  <!-- Top Row: Checkbox, Title & Action Menu -->
-                  <div class="flex items-start justify-between gap-space-sm mb-space-xs">
-                    
-                    <div class="flex items-start gap-space-sm flex-1 min-w-0">
-                      <button
-                        type="button"
-                        (click)="toggleTaskComplete(task.id)"
-                        aria-label="Marcar tarea como completada"
-                        class="mt-0.5 flex-shrink-0 w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer"
-                        [class.bg-primary]="task.completed"
-                        [class.text-on-primary]="task.completed"
-                        [class.bg-surface-container-low]="!task.completed"
-                        [class.hover:bg-surface-container]="!task.completed"
-                        [class.text-transparent]="!task.completed">
-                        <span class="material-symbols-outlined text-[16px]" [class.opacity-100]="task.completed" [class.opacity-0]="!task.completed">check</span>
-                      </button>
-
-                      <div class="min-w-0 flex-1">
-                        <h3
-                          class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-snug break-words"
-                          [class.line-through]="task.completed"
-                          [class.text-outline]="task.completed">
-                          {{ task.title }}
-                        </h3>
-                      </div>
-                    </div>
-
-                    <!-- Card Context Actions: Edit using unified form & Delete -->
-                    <div class="flex items-center gap-0.5 flex-shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        (click)="editTask(task)"
-                        title="Editar tarea en formulario completo"
-                        class="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        (click)="deleteTask(task.id)"
-                        title="Eliminar tarea"
-                        class="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Task Body Description -->
-                  @if (task.description) {
-                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 mb-space-sm line-clamp-3 leading-relaxed">
-                      {{ task.description }}
-                    </p>
-                  } @else {
-                    <div class="h-2"></div>
-                  }
-
-                  <!-- Completed Timestamp Badge if completed -->
-                  @if (task.completed && task.completedAt) {
-                    <div class="inline-flex items-center gap-1 text-[11px] font-mono-data text-primary mb-space-sm bg-surface-variant/50 px-2 py-0.5 rounded font-semibold">
-                      <span class="material-symbols-outlined text-[14px]">done_all</span>
-                      <span>Completada: {{ formatDate(task.completedAt) }}</span>
-                    </div>
-                  }
-
-                  <!-- Category, Priority & Due Date Pills -->
-                  <div class="flex flex-wrap items-center gap-space-xs mt-space-xs pt-space-xs">
-                    <!-- Priority Pill -->
-                    <span
-                      class="font-label-sm text-label-sm px-2 py-0.5 rounded-full flex items-center gap-1"
-                      [class.bg-error-container]="task.priority === 'Urgente'"
-                      [class.text-error]="task.priority === 'Urgente'"
-                      [class.font-semibold]="task.priority === 'Urgente' || task.priority === 'Alta'"
-                      [class.bg-tertiary-fixed]="task.priority === 'Alta'"
-                      [class.text-on-tertiary-fixed-variant]="task.priority === 'Alta'"
-                      [class.bg-secondary-container]="task.priority === 'Media'"
-                      [class.text-on-secondary-fixed-variant]="task.priority === 'Media'"
-                      [class.bg-surface-variant]="task.priority === 'Baja'"
-                      [class.text-primary]="task.priority === 'Baja'">
-                      <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                      <span>{{ task.priority }}</span>
-                    </span>
-
-                    <!-- Category Pill -->
-                    <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant flex items-center gap-1 font-medium">
-                      <span class="material-symbols-outlined text-[14px]">{{ getCategoryIcon(task.category) }}</span>
-                      <span>{{ task.category }}</span>
-                    </span>
-
-                    <!-- Due Date Pill -->
-                    @if (task.dueDate) {
-                      @let due = getDueInfo(task.dueDate, task.completed);
-                      <span
-                        class="font-label-sm text-label-sm px-2 py-0.5 rounded-full flex items-center gap-1"
-                        [class.text-error]="due.isOverdue"
-                        [class.bg-error-container]="due.isOverdue"
-                        [class.font-semibold]="due.isOverdue || due.isNear"
-                        [class.text-on-tertiary-fixed-variant]="due.isNear && !due.isOverdue"
-                        [class.bg-secondary-fixed]="due.isNear && !due.isOverdue"
-                        [class.text-on-surface-variant]="!due.isOverdue && !due.isNear"
-                        [class.bg-surface-container-low]="!due.isOverdue && !due.isNear">
-                        <span class="material-symbols-outlined text-[14px]">{{ due.icon }}</span>
-                        <span>{{ due.label }}</span>
-                      </span>
-                    }
-                  </div>
-
-                  <!-- Subtasks Checklist inside Card -->
-                  @if (task.subtasks && task.subtasks.length > 0) {
-                    <div class="mt-space-md pt-space-xs border-t border-surface-container-high/40 flex flex-col gap-1.5">
-                      <div class="flex items-center justify-between text-[11px] font-mono-data text-on-surface-variant">
-                        <span class="font-semibold flex items-center gap-1">
-                          <span class="material-symbols-outlined text-[14px] text-primary">checklist</span>
-                          Subtareas ({{ getCompletedSubtasksCount(task) }}/{{ task.subtasks.length }})
-                        </span>
-                      </div>
-
-                      <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
-                        @for (sub of task.subtasks; track sub.id) {
-                          <div class="flex flex-col gap-0.5 p-1.5 bg-surface-container-low rounded-lg text-xs">
-                            <div class="flex items-center gap-2">
-                              <input
-                                type="checkbox"
-                                [checked]="sub.completed"
-                                (change)="toggleSubtask(task.id, sub.id)"
-                                class="w-4 h-4 rounded text-primary accent-primary cursor-pointer shrink-0" />
-                              <span class="text-on-surface font-body-sm text-body-sm flex-1 break-words" [class.line-through]="sub.completed" [class.opacity-60]="sub.completed">
-                                {{ sub.text }}
-                              </span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1 pl-6 text-[10px] text-outline font-mono-data">
-                              <span>Creada: {{ formatDate(sub.createdDate) }}</span>
-                              @if (sub.dueDate) {
-                                <span>• Vence: {{ formatDate(sub.dueDate) }}</span>
-                              }
-                              @if (sub.completed && sub.completedAt) {
-                                <span class="text-primary font-semibold">• Finalizada: {{ formatDate(sub.completedAt) }}</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-
-                <!-- Card Bottom Creation Metadata -->
-                <div class="mt-space-md pt-space-xs pl-2 flex items-center justify-between text-outline font-mono-data text-[11px] border-t border-surface-container-high/30">
-                  <span>ID: {{ task.id.replace('t-', '-') }}</span>
-                  <span>Creada: {{ formatDate(task.createdDate) }}</span>
-                </div>
-
-              </div>
+              <app-task-card
+                [task]="task"
+                (toggleComplete)="toggleTaskComplete($event)"
+                (edit)="editTask($event)"
+                (delete)="deleteTask($event)"
+                (toggleSubtask)="toggleSubtask($event.taskId, $event.subtaskId)" />
             }
           </div>
         } @else {
@@ -535,48 +310,6 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
       </div>
     </main>
 
-    <!-- Modal for Editing User Name -->
-    @if (isEditingUserModal()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
-        <div class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-xl overflow-hidden flex flex-col p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-headline-md text-headline-md text-on-surface">Nombre de Usuario</h3>
-            <button
-              type="button"
-              (click)="closeEditUserModal()"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer">
-              <span class="material-symbols-outlined text-[20px]">close</span>
-            </button>
-          </div>
-
-          <div class="flex flex-col gap-3">
-            <label for="list-edit-user-input" class="text-xs font-semibold text-on-surface-variant">Escribe tu nombre o apodo</label>
-            <input
-              id="list-edit-user-input"
-              [formControl]="userNameControl"
-              (keydown.enter)="saveUserName()"
-              class="px-3.5 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none"
-              placeholder="Ej. Alejandro Gonzalez" />
-
-            <div class="flex items-center justify-end gap-2 mt-2">
-              <button
-                type="button"
-                (click)="closeEditUserModal()"
-                class="px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container text-xs font-semibold cursor-pointer">
-                Cancelar
-              </button>
-              <button
-                type="button"
-                (click)="saveUserName()"
-                class="px-4 py-2 bg-primary text-on-primary rounded-lg text-xs font-semibold hover:bg-primary-container transition-all cursor-pointer">
-                Guardar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    }
-
     <!-- Toast Notification / Undo Banner -->
     @if (toastMessage()) {
       <div class="fixed bottom-6 right-6 z-50 transition-all duration-300 flex items-center gap-space-md px-space-lg py-space-md bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl animate-in slide-in-from-bottom-5">
@@ -595,16 +328,7 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
       </div>
     }
 
-    <!-- Footer -->
-    <footer class="w-full bg-surface-container-low mt-space-xl py-space-lg">
-      <div class="max-w-7xl mx-auto px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
-        <span>© 2025 a5-tm. Gestor personal de alto rendimiento.</span>
-        <div class="flex items-center gap-space-lg">
-          <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Privacidad</a>
-          <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Términos</a>
-        </div>
-      </div>
-    </footer>
+    <app-footer />
   `
 })
 export class TaskList {
@@ -615,20 +339,12 @@ export class TaskList {
   readonly activeCategory = signal<string>('all');
   readonly priorityFilter = signal<string>('all');
   readonly sortBy = signal<string>('due_date');
-
   readonly searchText = signal<string>('');
+  readonly isAddingCategory = signal<boolean>(false);
 
   readonly quickForm = new FormGroup({
     title: new FormControl('')
   });
-
-  // Dynamic functional categories
-  readonly isAddingCategory = signal<boolean>(false);
-  readonly newCategoryControl = new FormControl('');
-
-  // Editable user name
-  readonly isEditingUserModal = signal<boolean>(false);
-  readonly userNameControl = new FormControl('');
 
   // Toast state
   readonly toastMessage = signal<string | null>(null);
@@ -637,7 +353,6 @@ export class TaskList {
   private recentlyDeleted: TaskItem | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // Filtered and sorted tasks
   readonly filteredTasks = computed(() => {
     let list = this.store.tasks();
     const status = this.statusFilter();
@@ -670,12 +385,15 @@ export class TaskList {
         if (!a.dueDate) return 1;
         if (!b.dueDate) return -1;
         return a.dueDate.localeCompare(b.dueDate);
-      } else if (sort === 'created_desc') {
+      }
+      if (sort === 'created_desc') {
         return b.createdDate.localeCompare(a.createdDate);
-      } else if (sort === 'priority_desc') {
+      }
+      if (sort === 'priority_desc') {
         const weights: Record<string, number> = { Urgente: 4, Alta: 3, Media: 2, Baja: 1 };
         return (weights[b.priority] || 0) - (weights[a.priority] || 0);
-      } else if (sort === 'title_asc') {
+      }
+      if (sort === 'title_asc') {
         return a.title.localeCompare(b.title);
       }
       return 0;
@@ -697,6 +415,10 @@ export class TaskList {
     return 'Productividad constante';
   });
 
+  categoryIcon(cat: string): string {
+    return getCategoryIcon(cat);
+  }
+
   openCreateScreen() {
     this.router.navigate(['/crear-tarea']);
   }
@@ -713,35 +435,14 @@ export class TaskList {
     this.activeCategory.set(cat);
   }
 
-  confirmAddCategory(event?: Event) {
-    if (event) event.preventDefault();
-    const name = this.newCategoryControl.value?.trim();
-    if (!name) return;
-    const added = this.store.addCategory(name);
-    if (added) {
-      this.activeCategory.set(name);
-      this.newCategoryControl.reset();
-      this.isAddingCategory.set(false);
-      this.showToast(`Categoría "${name}" añadida`, 'folder');
-    }
+  onCategoryAdded(name: string) {
+    this.activeCategory.set(name);
+    this.isAddingCategory.set(false);
+    this.showToast(`Categoría "${name}" añadida`, 'folder');
   }
 
-  openEditUserModal() {
-    this.userNameControl.setValue(this.store.userName());
-    this.isEditingUserModal.set(true);
-  }
-
-  closeEditUserModal() {
-    this.isEditingUserModal.set(false);
-  }
-
-  saveUserName() {
-    const val = this.userNameControl.value?.trim();
-    if (val) {
-      this.store.setUserName(val);
-      this.showToast('Nombre de usuario actualizado', 'person');
-    }
-    this.closeEditUserModal();
+  onUserNameUpdated() {
+    this.showToast('Nombre de usuario actualizado', 'person');
   }
 
   onSearchInput(event: Event) {
@@ -805,11 +506,6 @@ export class TaskList {
     }
   }
 
-  getCompletedSubtasksCount(task: TaskItem): number {
-    if (!task.subtasks) return 0;
-    return task.subtasks.filter(s => s.completed).length;
-  }
-
   deleteTask(id: string) {
     const deleted = this.store.deleteTask(id);
     if (deleted) {
@@ -837,45 +533,6 @@ export class TaskList {
       this.toastMessage.set(null);
       this.canUndo.set(false);
     }, 4000);
-  }
-
-  formatDate(dateStr: string | null | undefined): string {
-    if (!dateStr) return 'Sin fecha';
-    const parts = dateStr.split('T')[0].split('-');
-    if (parts.length === 3) {
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-    return dateStr;
-  }
-
-  getDueInfo(dueDateStr: string, isCompleted: boolean) {
-    if (isCompleted) {
-      return { label: this.formatDate(dueDateStr), isOverdue: false, isNear: false, icon: 'event' };
-    }
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const parts = dueDateStr.split('-');
-    const due = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) {
-      return { label: `Venció hace ${Math.abs(diffDays)}d`, isOverdue: true, isNear: false, icon: 'warning' };
-    } else if (diffDays === 0) {
-      return { label: 'Vence hoy', isOverdue: false, isNear: true, icon: 'schedule' };
-    } else if (diffDays === 1) {
-      return { label: 'Vence mañana', isOverdue: false, isNear: true, icon: 'schedule' };
-    }
-    return { label: this.formatDate(dueDateStr), isOverdue: false, isNear: false, icon: 'event' };
-  }
-
-  getCategoryIcon(cat: string): string {
-    const map: Record<string, string> = {
-      Trabajo: 'work',
-      Personal: 'home',
-      Estudio: 'school',
-      Salud: 'fitness_center'
-    };
-    return map[cat] || 'folder';
   }
 
   isCategoryUsed(cat: string): boolean {

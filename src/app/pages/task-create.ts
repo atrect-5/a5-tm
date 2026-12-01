@@ -4,69 +4,19 @@ import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angula
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TaskStore } from '../services/task-store';
 import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
+import { AppHeader } from '../components/app-header';
+import { AppFooter } from '../components/app-footer';
+import { TaskCard } from '../components/task-card';
+import { CategoryCreator } from '../components/category-creator';
+import { SubtaskItem } from '../components/subtask-item';
+import { PRIORITY_OPTIONS } from '../utils/task-formatters';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-task-create',
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, AppHeader, AppFooter, TaskCard, CategoryCreator, SubtaskItem],
   template: `
-    <!-- App Navigation Header -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-surface-container-high/40">
-      <div class="h-20 max-w-7xl mx-auto px-margin-desktop flex items-center justify-between gap-space-lg">
-        
-        <!-- Logo -->
-        <div class="flex items-center gap-space-sm cursor-pointer" routerLink="/">
-          <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold shadow-sm">
-            <span class="material-symbols-outlined text-[20px]">task_alt</span>
-          </div>
-          <span class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">TaskFlow</span>
-        </div>
-
-        <!-- Header Right Stats & Controls -->
-        <div class="flex items-center gap-space-md">
-          <div class="hidden xl:flex items-center gap-space-xs px-space-sm py-space-xs bg-surface-container-low rounded-xl">
-            <div class="flex items-center gap-space-xs px-space-xs">
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Total</span>
-              <span class="font-mono-data text-mono-data px-space-xs bg-surface-container-highest rounded text-on-surface font-semibold">{{ store.totalCount() }}</span>
-            </div>
-            <span class="w-px h-4 bg-outline-variant"></span>
-            <div class="flex items-center gap-space-xs px-space-xs">
-              <span class="w-2 h-2 rounded-full bg-primary"></span>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Pendientes</span>
-              <span class="font-mono-data text-mono-data px-space-xs bg-secondary-container text-on-secondary-fixed-variant rounded font-semibold">{{ store.pendingCount() }}</span>
-            </div>
-            <span class="w-px h-4 bg-outline-variant"></span>
-            <div class="flex items-center gap-space-xs px-space-xs">
-              <span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Completadas</span>
-              <span class="font-mono-data text-mono-data px-space-xs bg-surface-variant text-primary font-semibold rounded">{{ store.completedCount() }}</span>
-            </div>
-          </div>
-
-          <!-- Theme Toggle -->
-          <button
-            (click)="store.toggleTheme()"
-            aria-label="Cambiar tema"
-            class="w-9 h-9 rounded-xl flex items-center justify-center bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            type="button">
-            <span class="material-symbols-outlined text-[20px]">{{ store.isDarkMode() ? 'dark_mode' : 'light_mode' }}</span>
-          </button>
-
-          <!-- User Profile & Edit Name Trigger -->
-          <button
-            type="button"
-            (click)="openEditUserModal()"
-            class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer"
-            title="Editar nombre de usuario">
-            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-semibold text-xs shadow-xs">
-              <span>{{ store.userInitials() }}</span>
-            </div>
-            <span class="hidden sm:inline text-xs font-semibold text-on-surface max-w-[120px] truncate">{{ store.userName() }}</span>
-            <span class="material-symbols-outlined text-[16px] text-outline">edit</span>
-          </button>
-        </div>
-      </div>
-    </header>
+    <app-header />
 
     <!-- Main Content Area -->
     <main class="w-full pt-20 bg-background max-w-7xl mx-auto px-margin-desktop min-h-screen">
@@ -78,7 +28,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
             <nav class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm tracking-wide">
               <a routerLink="/" class="hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
                 <span class="material-symbols-outlined text-[16px]">home</span>
-                TaskFlow
+                a5-tm
               </a>
               <span class="text-outline-variant">/</span>
               <a routerLink="/" class="hover:text-primary transition-colors cursor-pointer">Todas las tareas</a>
@@ -195,103 +145,35 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
               <div class="flex flex-col gap-2.5">
                 <span class="font-label-md text-label-md text-on-surface font-semibold">Nivel de Prioridad</span>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="priority-selector-group">
-                  
-                  <!-- Baja -->
-                  <button
-                    type="button"
-                    (click)="setPriority('Baja')"
-                    class="cursor-pointer relative flex flex-col p-3 rounded-xl transition-all group text-left"
-                    [class.bg-surface-variant/50]="selectedPriority() === 'Baja'"
-                    [class.ring-2]="selectedPriority() === 'Baja'"
-                    [class.ring-primary]="selectedPriority() === 'Baja'"
-                    [class.bg-surface-container-low]="selectedPriority() !== 'Baja'"
-                    [class.hover:bg-surface-container]="selectedPriority() !== 'Baja'">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+                  @for (opt of priorityOptions; track opt.level) {
+                    @let isSelected = selectedPriority() === opt.level;
+                    <button
+                      type="button"
+                      (click)="setPriority(opt.level)"
+                      class="cursor-pointer relative flex flex-col p-3 rounded-xl transition-all group text-left"
+                      [class]="isSelected ? opt.activeCardClass : opt.inactiveCardClass">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full" [class]="opt.dotClass"></span>
+                        <span
+                          class="material-symbols-outlined text-[16px] transition-opacity"
+                          [class]="opt.checkIconClass"
+                          [class.opacity-100]="isSelected"
+                          [class.opacity-0]="!isSelected">
+                          check_circle
+                        </span>
+                      </div>
                       <span
-                        class="material-symbols-outlined text-[16px] text-primary transition-opacity"
-                        [class.opacity-100]="selectedPriority() === 'Baja'"
-                        [class.opacity-0]="selectedPriority() !== 'Baja'">
-                        check_circle
+                        class="font-headline-sm text-headline-sm"
+                        [class]="isSelected ? opt.activeTextClass : 'text-on-surface'">
+                        {{ opt.level }}
                       </span>
-                    </div>
-                    <span class="font-headline-sm text-headline-sm" [class.text-primary]="selectedPriority() === 'Baja'" [class.font-bold]="selectedPriority() === 'Baja'" [class.text-on-surface]="selectedPriority() !== 'Baja'">Baja</span>
-                    <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Flexible</span>
-                  </button>
-
-                  <!-- Media -->
-                  <button
-                    type="button"
-                    (click)="setPriority('Media')"
-                    class="cursor-pointer relative flex flex-col p-3 rounded-xl transition-all group text-left"
-                    [class.bg-surface-variant/50]="selectedPriority() === 'Media'"
-                    [class.ring-2]="selectedPriority() === 'Media'"
-                    [class.ring-primary]="selectedPriority() === 'Media'"
-                    [class.bg-surface-container-low]="selectedPriority() !== 'Media'"
-                    [class.hover:bg-surface-container]="selectedPriority() !== 'Media'">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-                      <span
-                        class="material-symbols-outlined text-[16px] text-primary transition-opacity"
-                        [class.opacity-100]="selectedPriority() === 'Media'"
-                        [class.opacity-0]="selectedPriority() !== 'Media'">
-                        check_circle
-                      </span>
-                    </div>
-                    <span class="font-headline-sm text-headline-sm" [class.text-primary]="selectedPriority() === 'Media'" [class.font-bold]="selectedPriority() === 'Media'" [class.text-on-surface]="selectedPriority() !== 'Media'">Media</span>
-                    <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Regular</span>
-                  </button>
-
-                  <!-- Alta -->
-                  <button
-                    type="button"
-                    (click)="setPriority('Alta')"
-                    class="cursor-pointer relative flex flex-col p-3 rounded-xl transition-all group text-left"
-                    [class.bg-surface-variant/50]="selectedPriority() === 'Alta'"
-                    [class.ring-2]="selectedPriority() === 'Alta'"
-                    [class.ring-primary]="selectedPriority() === 'Alta'"
-                    [class.bg-surface-container-low]="selectedPriority() !== 'Alta'"
-                    [class.hover:bg-surface-container]="selectedPriority() !== 'Alta'">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span>
-                      <span
-                        class="material-symbols-outlined text-[16px] text-primary transition-opacity"
-                        [class.opacity-100]="selectedPriority() === 'Alta'"
-                        [class.opacity-0]="selectedPriority() !== 'Alta'">
-                        check_circle
-                      </span>
-                    </div>
-                    <span class="font-headline-sm text-headline-sm" [class.text-primary]="selectedPriority() === 'Alta'" [class.font-bold]="selectedPriority() === 'Alta'" [class.text-on-surface]="selectedPriority() !== 'Alta'">Alta</span>
-                    <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Importante</span>
-                  </button>
-
-                  <!-- Urgente -->
-                  <button
-                    type="button"
-                    (click)="setPriority('Urgente')"
-                    class="cursor-pointer relative flex flex-col p-3 rounded-xl transition-all group text-left"
-                    [class.bg-error-container/40]="selectedPriority() === 'Urgente'"
-                    [class.ring-2]="selectedPriority() === 'Urgente'"
-                    [class.ring-error]="selectedPriority() === 'Urgente'"
-                    [class.bg-surface-container-low]="selectedPriority() !== 'Urgente'"
-                    [class.hover:bg-error-container/30]="selectedPriority() !== 'Urgente'">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="w-2.5 h-2.5 rounded-full bg-error"></span>
-                      <span
-                        class="material-symbols-outlined text-[16px] text-error transition-opacity"
-                        [class.opacity-100]="selectedPriority() === 'Urgente'"
-                        [class.opacity-0]="selectedPriority() !== 'Urgente'">
-                        check_circle
-                      </span>
-                    </div>
-                    <span class="font-headline-sm text-headline-sm" [class.text-error]="selectedPriority() === 'Urgente'" [class.font-bold]="selectedPriority() === 'Urgente'" [class.text-on-surface]="selectedPriority() !== 'Urgente'">Urgente</span>
-                    <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Crítica</span>
-                  </button>
-
+                      <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ opt.subtitle }}</span>
+                    </button>
+                  }
                 </div>
               </div>
 
-              <!-- Category Selection (with polished, clean new category button) -->
+              <!-- Category Selection -->
               <div class="flex flex-col gap-2 pt-2">
                 <div class="flex items-center justify-between">
                   <label class="font-label-md text-label-md text-on-surface font-semibold" for="category-select">
@@ -307,27 +189,10 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
                 </div>
 
                 @if (isAddingCategory()) {
-                  <div class="p-3 bg-surface-container-low rounded-xl flex items-center gap-2 border border-primary/20 animate-in fade-in duration-150">
-                    <span class="material-symbols-outlined text-primary text-[20px] shrink-0">create_new_folder</span>
-                    <input
-                      [formControl]="newCategoryControl"
-                      (keydown.enter)="confirmAddCategory($event)"
-                      placeholder="Escribe el nombre de la categoría..."
-                      class="flex-1 px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-primary shadow-xs" />
-                    <button
-                      type="button"
-                      (click)="confirmAddCategory()"
-                      class="px-4 py-2 bg-primary text-on-primary font-semibold text-xs rounded-lg hover:bg-primary-container transition-all cursor-pointer shrink-0 shadow-xs">
-                      Añadir
-                    </button>
-                    <button
-                      type="button"
-                      (click)="isAddingCategory.set(false)"
-                      class="p-2 text-on-surface-variant hover:text-error hover:bg-surface-container rounded-lg transition-colors cursor-pointer"
-                      title="Cancelar">
-                      <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                  </div>
+                  <app-category-creator
+                    [compact]="false"
+                    (categoryAdded)="onCategoryAdded($event)"
+                    (cancelled)="isAddingCategory.set(false)" />
                 }
 
                 <div class="app-select-wrapper w-full">
@@ -402,9 +267,10 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
               <!-- Notification Toggle & Select -->
               <div class="p-4 bg-surface-container-low border border-outline-variant/70 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                  <label class="relative inline-flex items-center cursor-pointer">
+                  <label class="relative inline-flex items-center cursor-pointer" for="notification-toggle">
                     <input id="notification-toggle" formControlName="notify" class="sr-only peer" type="checkbox" />
                     <div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <span class="sr-only">Activar notificación anticipada</span>
                   </label>
                   <div>
                     <p class="font-label-md text-label-md text-on-surface font-semibold">Notificarme con anticipación</p>
@@ -414,7 +280,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
 
                 <div class="app-select-wrapper w-full sm:w-auto" id="reminder-options">
                   <span class="material-symbols-outlined select-icon">alarm</span>
-                  <select formControlName="reminder" class="app-select">
+                  <select formControlName="reminder" aria-label="Tiempo de recordatorio" class="app-select">
                     <option value="15 minutos antes">15 minutos antes</option>
                     <option value="1 hora antes">1 hora antes</option>
                     <option value="1 día antes">1 día antes</option>
@@ -425,7 +291,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
               </div>
             </section>
 
-            <!-- Card: 4. Checklist de Subtareas (con ícono externo a la izquierda sin estorbar texto) -->
+            <!-- Card: 4. Checklist de Subtareas -->
             <section class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-6">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -442,64 +308,22 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
                 @if (subtasks().length === 0) {
                   <p class="text-xs text-on-surface-variant italic py-2">No hay subtareas agregadas aún. Puedes agregar subtareas opcionales abajo.</p>
                 }
-                @for (item of subtasks(); track item.id; let idx = $index) {
-                  <div class="flex flex-col gap-1.5 p-3 bg-surface-container-low rounded-xl group transition-all border border-surface-container-high/40">
-                    <div class="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        [checked]="item.completed"
-                        (change)="toggleSubtask(item.id)"
-                        class="w-5 h-5 rounded-md text-primary accent-primary cursor-pointer checklist-check" />
-                      <input
-                        type="text"
-                        [value]="item.text"
-                        (input)="updateSubtaskText(item.id, $event)"
-                        class="flex-1 bg-transparent border-none text-on-surface font-body-md text-body-md focus:outline-none"
-                        [class.line-through]="item.completed"
-                        [class.opacity-70]="item.completed" />
-                      <button
-                        type="button"
-                        (click)="removeSubtask(item.id)"
-                        class="checklist-remove text-outline hover:text-error p-1 rounded transition-colors cursor-pointer"
-                        title="Eliminar subtarea">
-                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                      </button>
-                    </div>
-
-                    <!-- Subtask Metadata Badges (Creación, Vencimiento, Finalización) -->
-                    <div class="flex flex-wrap items-center gap-2 pl-8 text-[11px] font-mono-data text-on-surface-variant">
-                      <span class="inline-flex items-center gap-1 bg-surface-container-lowest px-2 py-0.5 rounded">
-                        <span class="material-symbols-outlined text-[13px] text-outline">calendar_today</span>
-                        Creada: {{ formatDateDisplay(item.createdDate) }}
-                      </span>
-
-                      @if (item.dueDate) {
-                        <span class="inline-flex items-center gap-1 bg-surface-container-lowest px-2 py-0.5 rounded text-primary">
-                          <span class="material-symbols-outlined text-[13px]">event</span>
-                          Vence: {{ formatDateDisplay(item.dueDate) }}
-                        </span>
-                      }
-
-                      @if (item.completed && item.completedAt) {
-                        <span class="inline-flex items-center gap-1 bg-tertiary-fixed/30 text-on-tertiary-fixed-variant px-2 py-0.5 rounded font-semibold">
-                          <span class="material-symbols-outlined text-[13px]">check_circle</span>
-                          Finalizada: {{ formatDateDisplay(item.completedAt) }}
-                        </span>
-                      }
-                    </div>
-                  </div>
+                @for (item of subtasks(); track item.id) {
+                  <app-subtask-item
+                    [subtask]="item"
+                    [editable]="true"
+                    (toggleComplete)="toggleSubtask($event)"
+                    (textChange)="updateSubtaskText($event.id, $event.text)"
+                    (remove)="removeSubtask($event)" />
                 }
               </div>
 
-              <!-- Add subtask fields: Icon on the left OUTSIDE the text input -->
+              <!-- Add subtask fields -->
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 bg-surface-container-low rounded-xl border border-surface-container-high/40">
-                
-                <!-- External left icon -->
                 <div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shrink-0 shadow-xs">
                   <span class="material-symbols-outlined text-[20px]">add_task</span>
                 </div>
 
-                <!-- Clean text input with no overlapping internal icon -->
                 <input
                   id="new-subtask-input"
                   [formControl]="newSubtaskControl"
@@ -508,15 +332,14 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
                   class="flex-1 px-3.5 py-2.5 bg-surface-container-lowest rounded-lg text-on-surface placeholder:text-outline font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all"
                   type="text" />
 
-                <!-- Optional due date input -->
                 <div class="flex items-center gap-2 shrink-0">
                   <input
                     type="date"
                     [formControl]="newSubtaskDueDateControl"
+                    aria-label="Fecha de vencimiento de la subtarea"
                     title="Fecha de vencimiento para la subtarea (opcional)"
                     class="px-2.5 py-2 bg-surface-container-lowest rounded-lg text-on-surface font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-primary cursor-pointer text-xs shadow-xs" />
 
-                  <!-- Add Button -->
                   <button
                     type="button"
                     id="btn-add-subtask"
@@ -568,77 +391,14 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
                 Así se visualizará la tarjeta dentro del tablero principal de tareas:
               </p>
 
-              <!-- Dynamic Preview Card Surface -->
-              <div class="bg-surface-container-low rounded-xl p-5 shadow-sm relative flex flex-col gap-3 transition-all duration-200" id="preview-task-card">
-                <!-- Urgency Accent Stripe -->
-                <div
-                  class="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-xl transition-colors duration-200"
-                  [class.bg-secondary]="selectedPriority() === 'Baja'"
-                  [class.bg-primary]="selectedPriority() === 'Media'"
-                  [class.bg-tertiary-container]="selectedPriority() === 'Alta'"
-                  [class.bg-error]="selectedPriority() === 'Urgente'"></div>
-
-                <!-- Card Header Badges -->
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
-                    <span class="material-symbols-outlined text-[13px]">{{ previewCategoryIcon() }}</span>
-                    {{ previewCategory() }}
-                  </span>
-
-                  <!-- Priority Badge in Preview -->
-                  <span
-                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-label-sm text-label-sm font-semibold"
-                    [class.bg-secondary-container]="selectedPriority() === 'Baja'"
-                    [class.text-on-secondary-fixed-variant]="selectedPriority() === 'Baja'"
-                    [class.bg-primary-fixed]="selectedPriority() === 'Media'"
-                    [class.text-on-primary-fixed-variant]="selectedPriority() === 'Media'"
-                    [class.bg-tertiary-fixed]="selectedPriority() === 'Alta'"
-                    [class.text-on-tertiary-fixed-variant]="selectedPriority() === 'Alta'"
-                    [class.bg-error-container]="selectedPriority() === 'Urgente'"
-                    [class.text-on-error-container]="selectedPriority() === 'Urgente'">
-                    <span
-                      class="w-1.5 h-1.5 rounded-full"
-                      [class.bg-secondary]="selectedPriority() === 'Baja'"
-                      [class.bg-primary]="selectedPriority() === 'Media'"
-                      [class.bg-tertiary-container]="selectedPriority() === 'Alta'"
-                      [class.bg-error]="selectedPriority() === 'Urgente'"></span>
-                    {{ selectedPriority() }}
-                  </span>
-                </div>
-
-                <!-- Dynamic Title in Card -->
-                <div class="flex flex-col gap-1">
-                  <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold line-clamp-2 leading-snug">
-                    {{ previewTitle() }}
-                  </h3>
-                  <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
-                    {{ previewDescription() }}
-                  </p>
-                </div>
-
-                <!-- Card Footer Metadata -->
-                <div class="flex items-center justify-between pt-3 mt-1 border-t border-surface-container-highest/60 text-on-surface-variant">
-                  <div class="flex items-center gap-1 font-body-sm text-body-sm">
-                    <span class="material-symbols-outlined text-[16px]">schedule</span>
-                    <span>{{ previewDueDateFormatted() }}</span>
-                  </div>
-
-                  <div class="flex items-center gap-2">
-                    <div class="flex items-center gap-1 font-mono-data text-mono-data text-on-surface-variant">
-                      <span class="material-symbols-outlined text-[15px]">check_box</span>
-                      <span>{{ subtasksCompletedCount() }}/{{ subtasks().length }}</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
+              <app-task-card [task]="previewTask()" [preview]="true" />
             </div>
 
             <!-- Productivity Guide Widget -->
             <div class="bg-surface-container-low rounded-xl p-5 flex flex-col gap-3">
               <div class="flex items-center gap-2 text-primary">
                 <span class="material-symbols-outlined text-[20px]">lightbulb</span>
-                <span class="font-label-md text-label-md font-semibold">Consejos TaskFlow</span>
+                <span class="font-label-md text-label-md font-semibold">Consejos a5-tm</span>
               </div>
               <ul class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface-variant">
                 <li class="flex items-start gap-2">
@@ -663,58 +423,7 @@ import { PriorityLevel, Subtask, TaskItem } from '../models/task.model';
       </div>
     </main>
 
-    <!-- Modal for Editing User Name -->
-    @if (isEditingUserModal()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
-        <div class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-xl overflow-hidden flex flex-col p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-headline-md text-headline-md text-on-surface">Nombre de Usuario</h3>
-            <button
-              type="button"
-              (click)="closeEditUserModal()"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer">
-              <span class="material-symbols-outlined text-[20px]">close</span>
-            </button>
-          </div>
-
-          <div class="flex flex-col gap-3">
-            <label for="edit-user-input" class="text-xs font-semibold text-on-surface-variant">Escribe tu nombre o apodo</label>
-            <input
-              id="edit-user-input"
-              [formControl]="userNameControl"
-              (keydown.enter)="saveUserName()"
-              class="px-3.5 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none"
-              placeholder="Ej. Alejandro Gonzalez" />
-
-            <div class="flex items-center justify-end gap-2 mt-2">
-              <button
-                type="button"
-                (click)="closeEditUserModal()"
-                class="px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container text-xs font-semibold cursor-pointer">
-                Cancelar
-              </button>
-              <button
-                type="button"
-                (click)="saveUserName()"
-                class="px-4 py-2 bg-primary text-on-primary rounded-lg text-xs font-semibold hover:bg-primary-container transition-all cursor-pointer">
-                Guardar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- Footer -->
-    <footer class="w-full bg-surface-container-low mt-space-xl py-space-lg">
-      <div class="max-w-7xl mx-auto px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
-        <span>© 2025 TaskFlow. Gestor personal de alto rendimiento.</span>
-        <div class="flex items-center gap-space-lg">
-          <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Privacidad</a>
-          <a class="hover:text-on-surface transition-colors font-label-md text-label-md" href="#">Términos</a>
-        </div>
-      </div>
-    </footer>
+    <app-footer />
   `
 })
 export class TaskCreate implements OnInit {
@@ -722,22 +431,16 @@ export class TaskCreate implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  readonly priorityOptions = PRIORITY_OPTIONS;
+
   readonly isEditMode = signal<boolean>(false);
   readonly editingTaskId = signal<string | null>(null);
-
   readonly selectedPriority = signal<PriorityLevel>('Media');
 
   readonly subtasks = signal<Subtask[]>([]);
   readonly newSubtaskControl = new FormControl('');
   readonly newSubtaskDueDateControl = new FormControl('');
-
-  // Dynamic Category addition
   readonly isAddingCategory = signal<boolean>(false);
-  readonly newCategoryControl = new FormControl('');
-
-  // User Name Editing
-  readonly isEditingUserModal = signal<boolean>(false);
-  readonly userNameControl = new FormControl('');
 
   readonly taskForm = new FormGroup({
     title: new FormControl('', [Validators.required, Validators.maxLength(120)]),
@@ -748,48 +451,27 @@ export class TaskCreate implements OnInit {
     reminder: new FormControl('1 hora antes')
   });
 
-  // Reactive signal of all form values to trigger live computed updates on every keystroke
   readonly formValues = toSignal(this.taskForm.valueChanges, {
     initialValue: this.taskForm.getRawValue()
   });
 
   readonly titleLength = computed(() => (this.formValues().title || '').length);
+  readonly subtasksCompletedCount = computed(() => this.subtasks().filter(s => s.completed).length);
 
-  readonly previewTitle = computed(() => {
-    const val = this.formValues().title?.trim();
-    return val && val.length > 0 ? val : 'Sin título especificado';
-  });
-
-  readonly previewDescription = computed(() => {
-    const val = this.formValues().description?.trim();
-    return val && val.length > 0 ? val : 'Sin descripción...';
-  });
-
-  readonly previewCategory = computed(() => this.formValues().category || 'Trabajo');
-
-  readonly previewDueDateFormatted = computed(() => {
-    const dateVal = this.formValues().dueDate;
-    if (!dateVal) return 'Sin fecha';
-    const parts = dateVal.split('-');
-    if (parts.length === 3) {
-      const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-      const mIdx = parseInt(parts[1], 10) - 1;
-      return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
-    }
-    return dateVal;
-  });
-
-  readonly previewCategoryIcon = computed(() => {
-    const cat = this.previewCategory();
-    if (cat === 'Trabajo') return 'work';
-    if (cat === 'Personal') return 'home';
-    if (cat === 'Estudio') return 'school';
-    if (cat === 'Salud') return 'fitness_center';
-    return 'folder';
-  });
-
-  readonly subtasksCompletedCount = computed(() => {
-    return this.subtasks().filter(s => s.completed).length;
+  readonly previewTask = computed<TaskItem>(() => {
+    const val = this.formValues();
+    return {
+      id: this.editingTaskId() ?? 'preview',
+      title: val.title?.trim() || '',
+      description: val.description?.trim() || '',
+      priority: this.selectedPriority(),
+      category: val.category || 'Trabajo',
+      createdDate: new Date().toISOString().split('T')[0],
+      dueDate: val.dueDate || null,
+      completed: false,
+      completedAt: null,
+      subtasks: this.subtasks()
+    };
   });
 
   readonly systemOpenDateFormatted = this.getTodayFormatted();
@@ -823,15 +505,6 @@ export class TaskCreate implements OnInit {
     return `Hoy, ${today.getDate()} de ${months[today.getMonth()]} de ${today.getFullYear()}`;
   }
 
-  formatDateDisplay(dateStr: string | null | undefined): string {
-    if (!dateStr) return '';
-    const parts = dateStr.split('T')[0].split('-');
-    if (parts.length === 3) {
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-    return dateStr;
-  }
-
   setPriority(p: PriorityLevel) {
     this.selectedPriority.set(p);
   }
@@ -847,16 +520,9 @@ export class TaskCreate implements OnInit {
     this.isAddingCategory.update(v => !v);
   }
 
-  confirmAddCategory(event?: Event) {
-    if (event) event.preventDefault();
-    const name = this.newCategoryControl.value?.trim();
-    if (!name) return;
-    const added = this.store.addCategory(name);
-    if (added) {
-      this.taskForm.patchValue({ category: name });
-      this.newCategoryControl.reset();
-      this.isAddingCategory.set(false);
-    }
+  onCategoryAdded(name: string) {
+    this.taskForm.patchValue({ category: name });
+    this.isAddingCategory.set(false);
   }
 
   addSubtask(event?: Event) {
@@ -864,14 +530,12 @@ export class TaskCreate implements OnInit {
     const text = this.newSubtaskControl.value?.trim();
     if (!text) return;
 
-    const dueDateVal = this.newSubtaskDueDateControl.value || null;
-
     const newSub: Subtask = {
       id: `st-${Date.now()}`,
       text,
       completed: false,
       createdDate: new Date().toISOString().split('T')[0],
-      dueDate: dueDateVal,
+      dueDate: this.newSubtaskDueDateControl.value || null,
       completedAt: null
     };
 
@@ -896,10 +560,9 @@ export class TaskCreate implements OnInit {
     );
   }
 
-  updateSubtaskText(id: string, event: Event) {
-    const input = event.target as HTMLInputElement;
+  updateSubtaskText(id: string, text: string) {
     this.subtasks.update(curr =>
-      curr.map(s => (s.id === id ? { ...s, text: input.value } : s))
+      curr.map(s => (s.id === id ? { ...s, text } : s))
     );
   }
 
@@ -907,44 +570,14 @@ export class TaskCreate implements OnInit {
     this.subtasks.update(curr => curr.filter(s => s.id !== id));
   }
 
-  openEditUserModal() {
-    this.userNameControl.setValue(this.store.userName());
-    this.isEditingUserModal.set(true);
-  }
-
-  closeEditUserModal() {
-    this.isEditingUserModal.set(false);
-  }
-
-  saveUserName() {
-    const val = this.userNameControl.value?.trim();
-    if (val) {
-      this.store.setUserName(val);
-    }
-    this.closeEditUserModal();
-  }
-
   applyFormat(type: 'bold' | 'italic' | 'list' | 'code') {
-    let prefix = '';
-    let suffix = '';
-    switch (type) {
-      case 'bold':
-        prefix = '**';
-        suffix = '**';
-        break;
-      case 'italic':
-        prefix = '*';
-        suffix = '*';
-        break;
-      case 'list':
-        prefix = '- ';
-        suffix = '';
-        break;
-      case 'code':
-        prefix = '`';
-        suffix = '`';
-        break;
-    }
+    const wrappers: Record<'bold' | 'italic' | 'list' | 'code', [string, string]> = {
+      bold: ['**', '**'],
+      italic: ['*', '*'],
+      list: ['- ', ''],
+      code: ['`', '`']
+    };
+    const [prefix, suffix] = wrappers[type];
 
     const textarea = document.getElementById('task-desc-input') as HTMLTextAreaElement | null;
     if (!textarea) return;
