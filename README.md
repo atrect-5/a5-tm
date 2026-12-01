@@ -64,6 +64,11 @@ El formulario completo se comparte para crear y editar tareas. Las categorías p
 
 Los datos se guardan en el navegador y perfil donde se utiliza la aplicación; no se sincronizan con un servidor ni con otros dispositivos. Borrar los datos del sitio o del navegador puede eliminar la información guardada. Para conservarla, evita limpiar el almacenamiento del navegador.
 
+## Probar la app
+
+Puedes probar la app en el siguiente enlace:
+[https://a5-tm.pages.dev/](https://a5-tm.pages.dev/)
+
 ## Estructura del proyecto
 
 - `src/components/`: componentes reutilizables.
