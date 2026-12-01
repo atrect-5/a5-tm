@@ -89,7 +89,7 @@ export class TaskStore {
         console.warn('Error reading user name from localStorage', e);
       }
     }
-    return 'Juan Delgado';
+    return 'Anonymous';
   }
 
   private getInitialTheme(): 'light' | 'dark' {

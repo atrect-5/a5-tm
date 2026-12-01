@@ -556,7 +556,7 @@ import { PriorityLevel, TaskItem } from '../models/task.model';
               [formControl]="userNameControl"
               (keydown.enter)="saveUserName()"
               class="px-3.5 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none"
-              placeholder="Ej. Juan Delgado" />
+              placeholder="Ej. Alejandro Gonzalez" />
 
             <div class="flex items-center justify-end gap-2 mt-2">
               <button
